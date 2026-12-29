@@ -136,3 +136,15 @@ TEST(Levels, AreListedBestPriceFirst) {
             (std::vector<LevelSummary>{{10000, 13, 2}, {10100, 8, 1}}));
   EXPECT_TRUE(book.bestLevels(Side::Buy, 2).empty());
 }
+
+TEST(Book, KeepsWorkingPastTheRoomSetAside) {
+  OrderBook book;
+  const OrderId count = 100000;
+  for (OrderId id = 1; id <= count; ++id) {
+    ASSERT_TRUE(book.addLimit(id, Side::Buy, 9000 + static_cast<Price>(id % 100), 1).accepted);
+  }
+  EXPECT_EQ(book.orderCount(), count);
+  for (OrderId id = 1; id <= count; ++id) ASSERT_TRUE(book.cancel(id));
+  EXPECT_EQ(book.orderCount(), 0u);
+  EXPECT_FALSE(book.bestBid().has_value());
+}

@@ -2,7 +2,7 @@
 
 Agreed 2026-12-28.
 
-## Version 1 (by 2026-12-30)
+## Version 1 (by 2026-12-30, done 2026-12-28)
 - One made-up stock
 - Limit orders, market orders and cancels
 - Best price trades first, then the earliest order. An order can be partly filled
@@ -14,7 +14,7 @@ Agreed 2026-12-28.
 - The recording and measured results at the top of the README
 
 ## Next (by 2027-01-03)
-- One speed improvement, measured before and after
+- One speed improvement, measured before and after (done, with two more)
 
 ## If time runs short
 Cut the live display first, then market orders. Never cut tests, cancels or speed measurement.

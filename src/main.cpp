@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <exception>
@@ -13,7 +12,11 @@
 
 namespace {
 
+#ifdef NDEBUG
 constexpr std::size_t kSpeedTestOrders = 1'000'000;
+#else
+constexpr std::size_t kSpeedTestOrders = 20'000;  // a slow build's results don't count anyway
+#endif
 constexpr int kSpeedTestRuns = 11;
 constexpr std::uint64_t kSeed = 1;
 

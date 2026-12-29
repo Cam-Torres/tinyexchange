@@ -42,3 +42,8 @@ foreach(name order_book_test random_orders_test order_generator_test
   target_link_libraries(${name} PRIVATE exchange GTest::gtest_main)
   gtest_discover_tests(${name})
 endforeach()
+
+# Plays the demo file from start to finish, as a user would.
+add_test(NAME demo COMMAND tinyexchange demo ${CMAKE_SOURCE_DIR}/demo/orders.txt --no-pause)
+set_tests_properties(demo PROPERTIES PASS_REGULAR_EXPRESSION
+                     "TRADE  30 shares at 99.80 with order 4.*orders per second")
