@@ -1,0 +1,20 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# build output
+build/
+build-*/
+
+# OS, editor and personal files
+.DS_Store
+.vscode/
+.cache/
+compile_commands.json
+.claude/state/
+.claude/settings.local.json
+.claude/launch.json
+CLAUDE.local.md
