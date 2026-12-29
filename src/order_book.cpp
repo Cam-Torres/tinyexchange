@@ -58,7 +58,7 @@ template <typename Levels>
 void OrderBook::rest(Levels& levels, OrderId id, Side side, Price price, Quantity quantity) {
   Level& level = levels[price];  // creates an empty level if this price is new
   level.push_back({id, quantity});
-  locations_[id] = {side, price, std::prev(level.end())};
+  locations_.emplace(id, Location{side, price, &level, std::prev(level.end())});
 }
 
 bool OrderBook::cancel(OrderId id) {
@@ -76,9 +76,8 @@ bool OrderBook::cancel(OrderId id) {
 
 template <typename Levels>
 void OrderBook::remove(Levels& levels, const Location& location) {
-  const auto level = levels.find(location.price);
-  level->second.erase(location.order);
-  if (level->second.empty()) levels.erase(level);
+  location.level->erase(location.order);
+  if (location.level->empty()) levels.erase(location.price);
 }
 
 std::optional<Price> OrderBook::bestBid() const {

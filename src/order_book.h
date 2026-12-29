@@ -43,6 +43,8 @@ struct LevelSummary {
 // Rule: the best price trades first. At the same price, the earliest order does.
 class OrderBook {
  public:
+  OrderBook() { locations_.reserve(kExpectedOrders); }
+
   // Trades at `price` or better. Anything left over waits in the book.
   // Rejected if the price or quantity isn't positive, or the ID is already waiting.
   Result addLimit(OrderId id, Side side, Price price, Quantity quantity);
@@ -60,6 +62,10 @@ class OrderBook {
   std::size_t orderCount() const { return locations_.size(); }
 
  private:
+  // Room set aside for waiting orders. More still fit, but the hash map then has to grow,
+  // which makes one unlucky order slow. A power of two makes its lookups a little cheaper.
+  static constexpr std::size_t kExpectedOrders = 65536;
+
   struct Order {
     OrderId id;
     Quantity quantity;
@@ -67,9 +73,11 @@ class OrderBook {
   using Level = std::pmr::list<Order>;  // orders at one price, earliest first
 
   // Where a waiting order is, so cancel doesn't have to search for it.
+  // Maps and lists never move their items, so these stay valid until the order is gone.
   struct Location {
     Side side;
     Price price;
+    Level* level;
     Level::iterator order;
   };
 

@@ -1,10 +1,12 @@
 #include <gtest/gtest.h>
 
 #include <cstdint>
+#include <optional>
 #include <random>
 #include <string>
 
 #include "order_book.h"
+#include "order_generator.h"
 #include "simple_book.h"
 
 // Sends the same random orders to the real book and to the slow, simple one.
@@ -49,9 +51,13 @@ TEST_P(RandomOrders, MatchTheSimpleBook) {
       rejected += !actual.accepted;
     }
 
+    const auto buys = simple.levels(Side::Buy);
+    const auto sells = simple.levels(Side::Sell);
     ASSERT_EQ(book.orderCount(), simple.orderCount());
-    ASSERT_EQ(book.bestLevels(Side::Buy, 1000), simple.levels(Side::Buy));
-    ASSERT_EQ(book.bestLevels(Side::Sell, 1000), simple.levels(Side::Sell));
+    ASSERT_EQ(book.bestLevels(Side::Buy, 1000), buys);
+    ASSERT_EQ(book.bestLevels(Side::Sell, 1000), sells);
+    ASSERT_EQ(book.bestBid(), buys.empty() ? std::nullopt : std::optional(buys[0].price));
+    ASSERT_EQ(book.bestAsk(), sells.empty() ? std::nullopt : std::optional(sells[0].price));
   }
 
   // Make sure the random orders really exercised the book.
@@ -61,3 +67,23 @@ TEST_P(RandomOrders, MatchTheSimpleBook) {
 }
 
 INSTANTIATE_TEST_SUITE_P(Seeds, RandomOrders, testing::Range<std::uint64_t>(1, 21));
+
+// The same check on the speed test's own kind of orders, with thousands waiting at once.
+TEST(SpeedTestOrders, MatchTheSimpleBook) {
+  OrderBook book;
+  SimpleBook simple;
+  for (const Request& request : generateOrders(20000, 7)) {
+    if (request.action == Action::Cancel) {
+      ASSERT_EQ(book.cancel(request.id), simple.cancel(request.id));
+    } else if (request.action == Action::Market) {
+      ASSERT_EQ(book.addMarket(request.id, request.side, request.quantity).trades,
+                simple.addMarket(request.id, request.side, request.quantity).trades);
+    } else {
+      ASSERT_EQ(book.addLimit(request.id, request.side, request.price, request.quantity).trades,
+                simple.addLimit(request.id, request.side, request.price, request.quantity).trades);
+    }
+  }
+  EXPECT_GT(book.orderCount(), 3000u);
+  EXPECT_EQ(book.bestLevels(Side::Buy, 1000), simple.levels(Side::Buy));
+  EXPECT_EQ(book.bestLevels(Side::Sell, 1000), simple.levels(Side::Sell));
+}
