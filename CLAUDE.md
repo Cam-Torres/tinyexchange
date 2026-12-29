@@ -16,9 +16,10 @@ A mini stock exchange that matches buy and sell orders, with measured speed. A p
 - Keep the code simple enough for Cameron to explain every part
 
 ## Commands
-- Build: TBD
-- Test: TBD
-- Run: TBD
+- Build: `cmake -S . -B build && cmake --build build -j`
+- Test: `ctest --test-dir build --output-on-failure`
+- Test with memory checks: `cmake -S . -B build-sanitize -DSANITIZE=ON -DCMAKE_BUILD_TYPE=Debug && cmake --build build-sanitize -j && ctest --test-dir build-sanitize --output-on-failure`
+- Run: nothing to run yet, only the order book and its tests
 
 ## Self-check
 Before calling a change done, run the program and use the changed part like a user would (`/verify`), fix what's broken, then report what was checked. Tests passing is not enough. Docs-only changes can skip this.
