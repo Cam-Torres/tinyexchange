@@ -29,6 +29,15 @@ struct Result {
   std::vector<Trade> trades;
 };
 
+// Everything waiting at one price.
+struct LevelSummary {
+  Price price;
+  Quantity quantity;
+  std::size_t orders;
+
+  bool operator==(const LevelSummary&) const = default;
+};
+
 // All waiting orders for one stock.
 // Rule: the best price trades first. At the same price, the earliest order does.
 class OrderBook {
@@ -46,6 +55,7 @@ class OrderBook {
   std::optional<Price> bestBid() const;  // highest price a buyer will pay
   std::optional<Price> bestAsk() const;  // lowest price a seller will take
   Quantity quantityAt(Side side, Price price) const;
+  std::vector<LevelSummary> bestLevels(Side side, std::size_t count) const;  // best price first
   std::size_t orderCount() const { return locations_.size(); }
 
  private:

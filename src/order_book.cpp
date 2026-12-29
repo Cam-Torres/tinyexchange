@@ -101,3 +101,17 @@ Quantity OrderBook::quantityAt(Side side, Price price) const {
   };
   return side == Side::Buy ? total(bids_) : total(asks_);
 }
+
+std::vector<LevelSummary> OrderBook::bestLevels(Side side, std::size_t count) const {
+  const auto summarize = [count](const auto& levels) {
+    std::vector<LevelSummary> summaries;
+    for (const auto& [price, level] : levels) {
+      if (summaries.size() == count) break;
+      LevelSummary summary{price, 0, level.size()};
+      for (const Order& order : level) summary.quantity += order.quantity;
+      summaries.push_back(summary);
+    }
+    return summaries;
+  };
+  return side == Side::Buy ? summarize(bids_) : summarize(asks_);
+}

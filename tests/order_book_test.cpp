@@ -125,3 +125,14 @@ TEST(Rejected, BadOrdersChangeNothing) {
   EXPECT_EQ(book.orderCount(), 1u);
   EXPECT_EQ(book.quantityAt(Side::Buy, 10000), 5);
 }
+
+TEST(Levels, AreListedBestPriceFirst) {
+  OrderBook book;
+  book.addLimit(1, Side::Sell, 10200, 5);
+  book.addLimit(2, Side::Sell, 10000, 6);
+  book.addLimit(3, Side::Sell, 10000, 7);
+  book.addLimit(4, Side::Sell, 10100, 8);
+  EXPECT_EQ(book.bestLevels(Side::Sell, 2),
+            (std::vector<LevelSummary>{{10000, 13, 2}, {10100, 8, 1}}));
+  EXPECT_TRUE(book.bestLevels(Side::Buy, 2).empty());
+}
