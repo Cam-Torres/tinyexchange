@@ -5,6 +5,7 @@
 #include <functional>
 #include <list>
 #include <map>
+#include <memory_resource>
 #include <optional>
 #include <unordered_map>
 #include <vector>
@@ -63,7 +64,7 @@ class OrderBook {
     OrderId id;
     Quantity quantity;
   };
-  using Level = std::list<Order>;  // orders at one price, earliest first
+  using Level = std::pmr::list<Order>;  // orders at one price, earliest first
 
   // Where a waiting order is, so cancel doesn't have to search for it.
   struct Location {
@@ -73,8 +74,8 @@ class OrderBook {
   };
 
   // Sorted so that begin() is always the best price.
-  using Bids = std::map<Price, Level, std::greater<Price>>;
-  using Asks = std::map<Price, Level, std::less<Price>>;
+  using Bids = std::pmr::map<Price, Level, std::greater<Price>>;
+  using Asks = std::pmr::map<Price, Level, std::less<Price>>;
 
   // An empty limit means any price is fine (a market order).
   Result submit(OrderId id, Side side, std::optional<Price> limit, Quantity quantity);
@@ -91,7 +92,12 @@ class OrderBook {
   template <typename Levels>
   void remove(Levels& levels, const Location& location);
 
-  Bids bids_;
-  Asks asks_;
-  std::unordered_map<OrderId, Location> locations_;
+  // Every order needs a little memory, and asking the system for it each time was slow.
+  // The pool gets it in big blocks and reuses the pieces of finished orders.
+  // It must come first: members are destroyed in reverse order, and the rest use it.
+  std::pmr::unsynchronized_pool_resource memory_;
+
+  Bids bids_{&memory_};
+  Asks asks_{&memory_};
+  std::pmr::unordered_map<OrderId, Location> locations_{&memory_};
 };
