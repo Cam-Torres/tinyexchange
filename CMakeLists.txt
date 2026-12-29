@@ -17,7 +17,8 @@ if(SANITIZE)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-add_library(exchange src/order_book.cpp src/order_generator.cpp src/speed_test.cpp)
+add_library(exchange src/order_book.cpp src/order_generator.cpp src/speed_test.cpp
+            src/order_file.cpp src/demo.cpp)
 target_include_directories(exchange PUBLIC src)
 add_executable(tinyexchange src/main.cpp)
 target_link_libraries(tinyexchange PRIVATE exchange)
@@ -35,7 +36,8 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 include(GoogleTest)
-foreach(name order_book_test random_orders_test order_generator_test)
+foreach(name order_book_test random_orders_test order_generator_test
+             order_file_test)
   add_executable(${name} tests/${name}.cpp)
   target_link_libraries(${name} PRIVATE exchange GTest::gtest_main)
   gtest_discover_tests(${name})

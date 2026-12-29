@@ -15,7 +15,7 @@ Match buy and sell orders correctly, and show how fast it does so with measured 
 - Version 1: one stock, limit orders, market orders, cancels, a terminal demo and a speed test
 - Not in version 1: a website, several stocks, real market data
 - Must cost nothing to build and run
-- Speed goal: at least 1 million orders per second on one core. This is a goal, not a result
+- Speed goal: at least 1 million orders per second on one core. Met on 2026-12-28
 
 ## Evidence on Hand
-No speed results yet; don't make any up.
+Measured speed in `docs/BENCHMARKS.md` and a recording in `docs/demo.svg`. No users or testimonials; don't make any up.

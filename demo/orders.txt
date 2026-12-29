@@ -1,0 +1,30 @@
+# Edit this file, then run: ./build/tinyexchange demo
+#
+# One order per line:
+#   ID buy SHARES at PRICE       a limit order: this price or better
+#   ID sell SHARES at market     a market order: right now, at the best price
+#   cancel ID                    remove a waiting order
+#
+# Text after > is shown on screen with the next order. Lines starting with # are ignored.
+
+> Sellers name a price and wait
+1 sell 200 at 100.30
+2 sell 100 at 100.20
+3 sell 150 at 100.10
+
+> So do buyers. Nobody agrees on a price yet
+4 buy 100 at 99.80
+5 buy 200 at 99.90
+6 buy 120 at 99.90
+
+> A buyer pays 100.10: the lowest seller trades first
+7 buy 100 at 100.10
+
+> Too big for one seller, so it moves up to the next price
+8 buy 120 at 100.20
+
+> Order 5 changes its mind
+cancel 5
+
+> Sell now at any price: the highest buyer trades first
+9 sell 150 at market
