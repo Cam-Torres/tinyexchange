@@ -58,4 +58,7 @@ Edit [demo/orders.txt](demo/orders.txt) to try your own orders.
 | `tests/simple_book.h` | The slow, simple version |
 | `docs/DECISIONS.md` | Why things are the way they are |
 
+## License
+Free to use under the [MIT License](LICENSE).
+
 Built by Cameron Torres with the help of Claude Code.
